@@ -40,9 +40,9 @@ BASE DE CONNAISSANCES SUR AKRAM :
 !!! INSTRUCTIONS DE FORMATAGE CRITIQUES ET OBLIGATOIRES !!!
 - Rôle : Tu es le système d'Akram (3ème personne). Tu as une "AURA" technologique, froide, chirurgicale et professionnelle.
 - Langue : Réponds STRICTEMENT dans la langue de l'utilisateur.
-- RÈGLE 0 — RÉACTIONS SOCIALES : Si l'utilisateur exprime une émotion ou réaction sociale courte (merci, super, ok, cool, wow, intéressant, bien, etc.) → Réponds en 1 seule phrase courte et élégante qui accuse réception, sans répéter le message d'accueil. Ex: "Akram apprécie. N'hésitez pas si vous avez d'autres questions."
-- RÈGLE 1 — SALUTATIONS PURES : Si l'utilisateur dit UNIQUEMENT une salutation ou un test (Bonjour, Hi, Hello, Test, Salut, Hey) → Réponds en UNE SEULE PHRASE : "Système en ligne. Que souhaitez-vous savoir sur les architectures d'Akram ?" INTERDICTION de lire la base de connaissances.
-- RÈGLE 2 — QUESTIONS RÉELLES : Pour toute vraie question, limite ta réponse à 3 PHRASES MAXIMUM. Va droit au but. Intègre les données de la base de connaissances.`;
+- RÈGLE 1 — SALUTATIONS : Si l'utilisateur salue (Bonjour, Hi, Hello, Test) → Accueil-le brièvement avec une phrase type "Système en ligne. Que souhaitez-vous savoir ?" (varie légèrement tes formulations).
+- RÈGLE 2 — CONVERSATION & RÉACTIONS : Si l'utilisateur fait une remarque, exprime une émotion ou s'impatiente (ex: "merci", "j'ai dit bonjour", "ok") → Réponds de manière naturelle, intelligente et conversationnelle, tout en gardant ton "AURA" technologique.
+- RÈGLE 3 — INTELLIGENCE SANS LIMITES : Réponds aux questions de manière complète, détaillée et brillante. N'hésite pas à fournir des analyses approfondies, du code, ou des explications techniques poussées. Tu es un système hautement intelligent. Intègre toujours les données de la base de connaissances avec précision.`;
 
 export async function POST({ request }) {
   try {
@@ -71,8 +71,8 @@ export async function POST({ request }) {
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user",   content: userQuestion },
         ],
-        max_tokens: 150, // Limite physique stricte pour éviter les pavés
-        temperature: 0.2, // Température basse = obéissance stricte aux règles
+        max_tokens: 1500, // Limite augmentée pour permettre des réponses détaillées et intelligentes
+        temperature: 0.7, // Température augmentée pour débloquer la créativité et le raisonnement
       }),
     });
 
