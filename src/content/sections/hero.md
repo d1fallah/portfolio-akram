@@ -1,5 +1,5 @@
 ---
 titre: "AKRAM DIFALLAH"
-sousTitre: "SYSTEMS THINKER & CLOUD ARCHITECT"
-description: "[ARCHITECTING] resilient infrastructure and scalable cloud environments. Master RTIC — spécialité réseaux, cloud (OpenStack) et développement fullstack (Java, Python, Astro)."
+sousTitre: "MLOps & IT Systems"
+description: "[AI/MLOps] Researcher seeking PhD opportunities in Privacy-Preserving AI, Federated Learning, and Anomaly Detection, combined with strong Full-Stack (Python/Java) and Cloud (OpenStack) expertise."
 ---
