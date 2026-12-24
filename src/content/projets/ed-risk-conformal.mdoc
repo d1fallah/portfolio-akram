@@ -1,0 +1,32 @@
+---
+titre: ed-risk-conformal
+categorie: Health Informatics & Uncertainty Quantification
+domain: ai-health
+status: Manuscript draft (unsubmitted)
+featured: true
+description_courte: GRU-D clinical deterioration prediction with conformal uncertainty quantification (ECI, ICLR 2025) on MIMIC-IV-ED and external evaluation on MC-MED.
+tags:
+  - Python
+  - PyTorch
+  - GRU-D
+  - Conformal Prediction
+  - MIMIC-IV-ED
+  - MC-MED
+ordre: 1
+screenshots: []
+---
+### Overview
+
+Emergency-department deterioration models are rarely useful when they emit bare probabilities without a stated prediction time or distribution-free uncertainty guarantees. **ed-risk-conformal** studies clinical deterioration risk modeling using a **GRU-D** architecture paired with conformal uncertainty quantification (including **ECI, ICLR 2025**).
+
+### Evaluation & Data Integrity
+
+- **Datasets:** Trained on credentialed **MIMIC-IV-ED** data and externally evaluated on **MC-MED** under PhysioNet data-use agreements.
+- **Provenance Verification:** Automated provenance checks executed across **4,599 records** with **zero errors**.
+- **Research Focus:** Explicit prediction-time framing and class-specific conformal coverage to support transparent emergency triage decisions.
+
+### Platform Integration
+
+Forms **Module M2** of the SihhaDZ emergency-care platform (`GET /risk_score` on `:8102`), paired with a partial **NEWS2** fallback when the model is unavailable.
+
+*Note: Associated first-author manuscript is currently unsubmitted.*

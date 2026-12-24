@@ -1,15 +1,17 @@
 ---
-titre: Déploiement Cloud Privé (OpenStack)
-categorie: Cloud Computing & Infrastructure
-description_courte: >-
-  Conception, déploiement et administration d'une infrastructure IaaS
-  (Infrastructure as a Service) sur mesure, permettant le provisionnement
-  dynamique de ressources calcul et réseau.
+titre: Private Cloud Deployment (OpenStack)
+categorie: Cloud Infrastructure & SDN
+domain: software-cloud
+status: Completed
+featured: false
+description_courte: Custom IaaS private cloud built on OpenStack MicroStack (Xubuntu 22.04 LTS) with Neutron SDN, Glance images, security groups, and exposed service APIs.
 tags:
   - OpenStack
+  - MicroStack
   - Xubuntu 22.04 LTS
-  - Virtualisation
-ordre: 3
+  - Neutron SDN
+  - Virtualization
+ordre: 8
 screenshots:
   - /images/projets/deploiement-cloud-prive-open-stack/screenshots/0.png
   - /images/projets/deploiement-cloud-prive-open-stack/screenshots/1.png
@@ -21,22 +23,16 @@ screenshots:
   - /images/projets/deploiement-cloud-prive-open-stack/screenshots/7.png
   - /images/projets/deploiement-cloud-prive-open-stack/screenshots/8.png
 ---
-### Vue d'ensemble de l'Infrastructure
+### Infrastructure Overview
 
-Afin de maîtriser les couches basses du Cloud Computing sans dépendre des fournisseurs publics (AWS, Azure), j'ai conçu et déployé ma propre infrastructure de cloud privé. Ce projet démontre la capacité à installer, configurer et opérer un environnement IaaS (Infrastructure as a Service) complet, stable et opérationnel.
+Designed and deployed a self-hosted **IaaS private cloud** to operate the lower layers of cloud computing directly rather than relying solely on public cloud providers.
 
-### Architecture du Déploiement
+### Deployment Architecture
 
-L'environnement a été bâti pour optimiser l'allocation des ressources matérielles tout en garantissant une haute disponibilité des services :
+- **Hypervisor & OS:** Built on **Xubuntu 22.04 LTS** using **MicroStack** to run core OpenStack services.
+- **Image Management (Glance):** Imported lightweight CirrOS images with custom compute flavors (`m1.micro`, `m1.nano`) for rapid provisioning tests.
 
-- **Hyperviseur & OS :** Déploiement réalisé sur un environnement Xubuntu 22.04 LTS.
-- **Orchestration :** Utilisation de l'architecture MicroStack pour implémenter les services cœurs d'OpenStack.
-- **Gestion des Images (Glance) :** Importation et gestion d'images système allégées (CirrOS) pour valider le provisionnement rapide via des gabarits (flavors) personnalisés (ex: profils m1.micro, m1.nano).
+### Networking & Security (SDN)
 
-### Ingénierie Réseau & Sécurité (SDN)
-
-En tant qu'étudiant spécialisé en réseaux, l'accent a été mis sur la topologie et l'isolation :
-
-- **Software-Defined Networking (Neutron) :** Création de réseaux virtuels isolés (Private Subnets) et de réseaux partagés.
-- **Sécurité & Accès :** Configuration stricte des groupes de sécurité, gestion des paires de clés SSH, et accès direct via console VNC (QEMU) pour le débogage de bas niveau.
-- **Exposition API :** Configuration des points de terminaison (Endpoints) pour l'ensemble des microservices (Compute, Block Storage, Identity, Image) afin de permettre une future automatisation de l'infrastructure via des scripts externes.
+- **Software-Defined Networking (Neutron):** Configured isolated private subnets alongside shared networks.
+- **Access & Endpoints:** Enforced strict security groups, SSH key-pair access, QEMU/VNC low-level debugging consoles, and exposed service endpoints across Compute, Block Storage, Identity, and Image APIs.

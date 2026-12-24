@@ -1,0 +1,28 @@
+---
+titre: ckks-tree-inference-exactness
+categorie: Privacy-Preserving ML & Cryptography
+domain: ai-health
+status: Manuscript draft (unsubmitted)
+featured: true
+repoUrl: https://github.com/d1fallah/ckks-tree-inference-exactness
+description_courte: Evaluation of non-interactive encrypted gradient-boosted tree inference using CKKS homomorphic encryption.
+tags:
+  - Python
+  - TenSEAL
+  - CKKS
+  - XGBoost
+  - Homomorphic Encryption
+ordre: 3
+screenshots: []
+---
+### Overview
+
+Running clinical inference on sensitive patient profiles without exposing raw features requires cryptographic guarantees. **ckks-tree-inference-exactness** evaluates the decision fidelity of node comparisons in **non-interactive encrypted gradient-boosted tree inference** using the **CKKS** homomorphic encryption scheme.
+
+### Key Engineering Aspects
+
+- **Selective Decryption Architecture:** Encrypts patient chronic-condition profiles so evaluation happens strictly over ciphertexts without revealing inputs to the evaluator.
+- **Exactness & Fidelity Analysis:** Measures how approximate arithmetic under CKKS affects tree node comparisons and downstream predictions.
+- **Platform Integration:** Forms **Module M1** of SihhaDZ (`:8101`, running under WSL2 with TenSEAL) for Carte Chifa profile lookups. Pre-encrypted edge caching keeps selective decryption responsive while cold-path encryption is clearly marked as a cache miss.
+
+*Note: Associated first-author manuscript is currently unsubmitted.*

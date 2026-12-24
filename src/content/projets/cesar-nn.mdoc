@@ -1,0 +1,25 @@
+---
+titre: César-NN
+categorie: Cryptography & Network Security
+domain: security-systems
+status: Completed (M2 RTIC Lab 3)
+featured: false
+description_courte: Pure-Python stdlib reversible neural keystream cipher using a deterministic 3→8→1 MLP over printable ASCII with zero external dependencies and zero hashing.
+tags:
+  - Python
+  - Cryptography
+  - MLP Keystream
+  - Network Security
+ordre: 7
+screenshots: []
+---
+### Overview
+
+Developed for **Networks Security (Master 2 RTIC) — Lab 3**, this project pairs a classical Caesar cipher brute-force attack (Part 1) with **César-NN**, an original, 100% reversible neural keystream cipher (Part 2).
+
+### Engineering Design
+
+- **Strict Constraints:** Written in **186 lines** of pure Python standard library (`math`, `random`, `secrets` only) with **zero external libraries** and **zero hashing** (no `hashlib`, `hmac`, or `hash()`).
+- **Why Keystream Instead of Direct Autoencoding:** Rather than passing plaintext through a lossy neural model, a deterministic **`3 → 8 → 1` MLP** (`tanh` activations) generates modular shifts `S_i ∈ [0, 94]` over all 95 printable ASCII characters (`32..126`), guaranteeing exact round-trip recovery.
+- **Security & Reproducibility:** Uses an isolated local `random.Random(seed)` PRNG, hash-free 63-bit key-to-seed derivation, a cryptographically secure per-message IV via `secrets.randbelow(95)` prepended as a printable ASCII header, and output feedback (`y_prev → x3`) so identical plaintexts encrypt differently every time.
+- **Verification:** Includes automated `unittest` coverage (`test_lab3.py`), built-in self-tests, and an interactive CLI menu.

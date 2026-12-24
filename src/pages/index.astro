@@ -1,153 +1,522 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { getCollection, getEntry, render } from "astro:content";
+import {
+  sihhadzOverview,
+  sihhadzModules,
+  platformRoles,
+  manuscripts,
+  education,
+  skillGroups,
+  credentials,
+  languages,
+  neonBenchmarks,
+} from "../data/profile";
 
-// Récupération des Singletons
 const hero = await getEntry("sections", "hero");
 const contact = await getEntry("sections", "contact");
 
-// Récupération des Collections
-const tousLesProjets = await getCollection("projets");
-const projetsTries = tousLesProjets.sort((a, b) => a.data.ordre - b.data.ordre);
+const allProjects = (await getCollection("projets")).sort(
+  (a, b) => a.data.ordre - b.data.ordre
+);
+const renderedProjects = await Promise.all(
+  allProjects.map(async (projet) => {
+    const { Content } = await render(projet);
+    return { projet, Content };
+  })
+);
 
-const toutLeParcours = await getCollection("parcours");
-const parcoursTrie = toutLeParcours.sort((a, b) => a.data.ordre - b.data.ordre);
+const experienceItems = (await getCollection("parcours")).sort(
+  (a, b) => a.data.ordre - b.data.ordre
+);
+
+const domainLabel: Record<string, string> = {
+  "ai-health": "AI & Health",
+  "security-systems": "Security & Systems",
+  "software-cloud": "Software & Cloud",
+};
+
+const email = contact?.data?.email || "akrammdifallah@gmail.com";
+const github = contact?.data?.github || "https://github.com/d1fallah";
+const linkedin =
+  contact?.data?.linkedin ||
+  "https://www.linkedin.com/in/difallah-akram-029528372/";
+const orcid = contact?.data?.orcid || "https://orcid.org/0009-0008-1634-7363";
+const location = contact?.data?.location || "Tolga (07003), Biskra, Algeria";
 ---
 
-<Layout>
-  <main class="max-w-[1440px] mx-auto px-5 md:px-16 pt-32 pb-48 space-y-48">
-    <!-- Hero Section -->
-    <section id="home" class="min-h-[70vh] flex flex-col justify-center relative">
-      <div class="absolute top-0 right-0 micro-data text-[10px] text-white/30 hidden md:block">SYS_INIT: OK // MEM_ALLOC: 1024TB // SEQ_NO: 0x8F2</div>
-      
-      <div class="space-y-8 max-w-5xl relative z-10">
-        <div class="glitch-wrapper">
-          <h1 class="font-[Space_Grotesk] text-5xl md:text-7xl lg:text-9xl uppercase text-white tracking-tighter glitch-text leading-none font-bold">
-            {hero?.data?.titre || "AKRAM DIFALLAH"}
-          </h1>
-          <div aria-hidden="true" class="glitch-layer glitch-layer-1 font-[Space_Grotesk] text-5xl md:text-7xl lg:text-9xl uppercase tracking-tighter leading-none font-bold">
-            {hero?.data?.titre || "AKRAM DIFALLAH"}
-          </div>
-          <div aria-hidden="true" class="glitch-layer glitch-layer-2 font-[Space_Grotesk] text-5xl md:text-7xl lg:text-9xl uppercase tracking-tighter leading-none font-bold">
-            {hero?.data?.titre || "AKRAM DIFALLAH"}
-          </div>
+<Layout
+  title="Akram Difallah — Applied ML & Health Informatics"
+  description={hero?.data?.description}
+>
+  <!-- Minimal Sticky Top Navigation -->
+  <header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-5 sm:px-8">
+      <a href="#top" class="flex items-center gap-2.5 text-ink hover:opacity-80 transition-opacity">
+        <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-ink font-mono-tech text-xs font-medium text-white">
+          AD
+        </span>
+        <span class="font-medium tracking-tight text-sm sm:text-base">Akram Difallah</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm text-ink-secondary">
+        <a href="#sihhadz" class="hover:text-ink transition-colors">SihhaDZ</a>
+        <a href="#manuscripts" class="hover:text-ink transition-colors">Manuscripts</a>
+        <a href="#projects" class="hover:text-ink transition-colors">Projects</a>
+        <a href="#experience" class="hover:text-ink transition-colors">Experience</a>
+        <a href="#skills" class="hover:text-ink transition-colors">Skills</a>
+        <a href="#contact" class="hover:text-ink transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a
+          href="/cv.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-ink transition-colors"
+        >
+          CV (PDF)
+        </a>
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-ink"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <nav id="mobile-menu" class="hidden md:hidden border-t border-line bg-paper px-5 py-3">
+      <div class="flex flex-col gap-2 text-sm text-ink-secondary">
+        <a href="#sihhadz" class="py-1 hover:text-ink">SihhaDZ</a>
+        <a href="#manuscripts" class="py-1 hover:text-ink">Manuscripts</a>
+        <a href="#projects" class="py-1 hover:text-ink">Projects</a>
+        <a href="#experience" class="py-1 hover:text-ink">Experience</a>
+        <a href="#skills" class="py-1 hover:text-ink">Skills</a>
+        <a href="#contact" class="py-1 hover:text-ink">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="mx-auto max-w-[1120px] px-5 sm:px-8">
+    <!-- Hero -->
+    <section class="py-16 sm:py-24 border-b border-line">
+      <div class="max-w-3xl">
+        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-xs font-medium text-accent-dark">
+          <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+          Applying for PhD Programs in CS &amp; AI · 2027
         </div>
 
-        <div class="flex items-center gap-4">
-          <div class="w-12 h-[1px] bg-white"></div>
-          <h2 class="font-[JetBrains_Mono] text-sm md:text-base text-white uppercase tracking-[0.2em]">
-            {hero?.data?.sousTitre || "SYSTEMS THINKER & CLOUD ARCHITECT"}
-          </h2>
-        </div>
+        <h1 class="font-editorial text-5xl sm:text-6xl font-medium tracking-tight text-ink leading-[1.06]">
+          {hero?.data?.titre || "Akram Difallah"}
+        </h1>
 
-        <p class="font-[JetBrains_Mono] text-sm md:text-base text-white/60 max-w-2xl mt-8 leading-relaxed">
-          {hero?.data?.description || "[ARCHITECTING] resilient infrastructure and scalable cloud environments. Blending brutalist engineering principles with minimal operational overhead."}
+        <p class="mt-4 text-base sm:text-lg font-medium text-accent-dark">
+          {hero?.data?.sousTitre ||
+            "MSc Student in Networks & ICT (RTIC) · Applied Machine Learning & Health Informatics"}
         </p>
 
-        <div class="pt-12 flex flex-wrap gap-4 relative z-20">
-          <a href="#projects" data-smooth-scroll class="bg-white text-black font-[JetBrains_Mono] text-xs md:text-sm uppercase px-8 py-3 hover:bg-white/80 transition-all border border-white text-center">
-            EXECUTE ./VIEW_PROJECTS.SH
+        <p class="mt-5 text-base leading-relaxed text-ink-secondary max-w-[65ch]">
+          {hero?.data?.description}
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="/cv.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-md bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-ink/90 transition-colors"
+          >
+            Download Academic CV
           </a>
-          <a href="/cv.pdf" class="bg-black text-white font-[JetBrains_Mono] text-xs md:text-sm uppercase px-8 py-3 border border-white/20 hover:border-white transition-all text-center">
-            INITIATE_CONTACT()
+          <a
+            href="#sihhadz"
+            class="inline-flex items-center gap-2 rounded-md border border-line-strong bg-surface px-5 py-2.5 text-sm font-medium text-ink hover:border-ink transition-colors"
+          >
+            Explore SihhaDZ
           </a>
+          <button
+            type="button"
+            data-open-chat
+            class="inline-flex items-center gap-2 rounded-md border border-accent/30 bg-accent-soft px-4 py-2.5 text-sm font-medium text-accent-dark hover:border-accent transition-colors cursor-pointer"
+          >
+            Ask Research Assistant
+          </button>
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-muted">
+          <a href={`mailto:${email}`} class="hover:text-ink transition-colors underline decoration-line underline-offset-4">
+            {email}
+          </a>
+          <a href={github} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">
+            GitHub ↗
+          </a>
+          <a href={linkedin} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">
+            LinkedIn ↗
+          </a>
+          <a href={orcid} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors font-mono-tech text-xs">
+            ORCID 0009-0008-1634-7363 ↗
+          </a>
+          <span>{location}</span>
+        </div>
+      </div>
+
+      <!-- Evidence Snapshot Strip -->
+      <div class="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-px rounded-lg border border-line bg-line overflow-hidden">
+        <div class="bg-surface p-5">
+          <div class="font-editorial text-3xl font-medium text-ink">5 modules</div>
+          <div class="mt-1 text-xs text-ink-muted">SihhaDZ emergency-care AI platform (M1–M5)</div>
+        </div>
+        <div class="bg-surface p-5">
+          <div class="font-editorial text-3xl font-medium text-ink">4 drafts</div>
+          <div class="mt-1 text-xs text-ink-muted">First-author manuscripts (in prep, unsubmitted)</div>
+        </div>
+        <div class="bg-surface p-5">
+          <div class="font-editorial text-3xl font-medium text-ink">4,599</div>
+          <div class="mt-1 text-xs text-ink-muted">Provenance-checked clinical records (0 errors)</div>
+        </div>
+        <div class="bg-surface p-5">
+          <div class="font-editorial text-3xl font-medium text-ink">15× smaller</div>
+          <div class="mt-1 text-xs text-ink-muted">Neon Arena binary+delta vs JSON snapshots</div>
         </div>
       </div>
     </section>
 
-    <!-- Projects Section -->
-    <section class="relative" id="projects">
-      <div class="reveal-item flex justify-between items-end mb-16 border-b border-white/20 pb-4">
-        <h3 class="font-[Space_Grotesk] text-3xl md:text-5xl uppercase tracking-tight font-bold">MES ARCHITECTURES</h3>
-        <span class="font-[JetBrains_Mono] text-[10px] text-white/40 uppercase hidden md:block">MODULE_ID: 0xPRJ</span>
+    <!-- Flagship: SihhaDZ -->
+    <section id="sihhadz" class="py-16 sm:py-20 border-b border-line">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <p class="font-mono-tech text-xs uppercase tracking-wider text-accent">
+            Flagship · Health Informatics &amp; Privacy-Preserving ML
+          </p>
+          <h2 class="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-ink">
+            {sihhadzOverview.title}
+          </h2>
+          <p class="mt-1 text-sm text-ink-muted">{sihhadzOverview.subtitle} · {sihhadzOverview.period}</p>
+        </div>
       </div>
 
-      {projetsTries.length === 0 ? (
-        <div class="w-full border border-dashed border-white/20 p-12 text-center bg-white/[0.02] backdrop-blur-md">
-          <p class="font-[JetBrains_Mono] text-white/60 text-sm uppercase tracking-widest">
-            [ SYSTÈME : EN ATTENTE DES DONNÉES TÉLÉMÉTRIQUES... ]
-          </p>
+      <p class="mt-5 max-w-[74ch] text-[15px] leading-relaxed text-ink-secondary">
+        {sihhadzOverview.description}
+      </p>
+
+      <!-- Track B Service Topology Bar -->
+      <div class="mt-8 rounded-lg border border-line bg-surface p-5">
+        <div class="text-xs font-mono-tech uppercase tracking-wider text-ink-muted mb-3">
+          Track B MVP Service Architecture
         </div>
-      ) : (
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {projetsTries.map((projet, index) => (
-            <div onclick={`document.getElementById('modal-${projet.id}').showModal()`} class="reveal-item data-shard p-10 group cursor-pointer" style={`transition-delay: ${index * 100}ms`}>
-              <div class="absolute top-2 right-2 z-10 font-[JetBrains_Mono] text-[10px] text-white/30">
-                NODE_{String(index + 1).padStart(2, '0')}
+        <div class="flex flex-wrap items-center gap-2 font-mono-tech text-xs">
+          <span class="rounded border border-ink bg-ink px-2.5 py-1 text-white">Gateway :8000 (JWT + Audit)</span>
+          <span class="text-ink-muted">→</span>
+          <span class="rounded border border-line bg-subtle px-2.5 py-1 text-ink">M1 :8101 CKKS</span>
+          <span class="rounded border border-line bg-subtle px-2.5 py-1 text-ink">M2 :8102 GRU-D</span>
+          <span class="rounded border border-line bg-subtle px-2.5 py-1 text-ink">M3 :8103 Telemetry</span>
+          <span class="rounded border border-line bg-subtle px-2.5 py-1 text-ink">M4 :8104 Forecast</span>
+          <span class="rounded border border-line bg-subtle px-2.5 py-1 text-ink">M5 :8105 Dispatch</span>
+        </div>
+      </div>
+
+      <!-- 5 Module Cards -->
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {sihhadzModules.map((mod) => (
+          <article class="flex flex-col rounded-lg border border-line bg-surface p-5 hover:border-line-strong transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-tech text-xs font-medium text-accent-dark bg-accent-soft px-2 py-0.5 rounded">
+                {mod.id}
+              </span>
+              <span class="text-[11px] text-ink-muted text-right">{mod.status}</span>
+            </div>
+            <h3 class="mt-3 font-editorial text-xl font-medium text-ink">{mod.title}</h3>
+            <p class="mt-0.5 text-xs font-medium text-ink-muted">{mod.domain}</p>
+            <p class="mt-3 text-sm leading-relaxed text-ink-secondary flex-1">{mod.summary}</p>
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {mod.stack.map((tech) => (
+                <span class="rounded bg-subtle px-2 py-0.5 font-mono-tech text-[11px] text-ink-secondary border border-line">
+                  {tech}
+                </span>
+              ))}
+            </div>
+            <p class="mt-3 pt-3 border-t border-line text-xs text-ink-muted">{mod.note}</p>
+          </article>
+        ))}
+
+        <!-- Platform Roles Card -->
+        <article class="flex flex-col rounded-lg border border-line bg-subtle/70 p-5">
+          <div class="font-mono-tech text-xs font-medium text-ink-muted">RBAC · 4 Roles</div>
+          <h3 class="mt-3 font-editorial text-xl font-medium text-ink">Kiosk Tablet Workflow</h3>
+          <dl class="mt-3 space-y-2.5 text-sm flex-1">
+            {platformRoles.map((item) => (
+              <div>
+                <dt class="font-medium text-ink">{item.role}</dt>
+                <dd class="text-xs leading-relaxed text-ink-secondary">{item.scope}</dd>
               </div>
-              
-              {projet.data.screenshots && projet.data.screenshots.length > 0 && (
-                <div class="mb-8 overflow-hidden border border-white/10 group-hover:border-white/30 transition-colors bg-black">
-                  <img 
-                    src={projet.data.screenshots[0]} 
-                    alt={`Aperçu de ${projet.data.titre}`}
-                    class="w-full h-48 sm:h-56 object-cover object-top opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" 
+            ))}
+          </dl>
+        </article>
+      </div>
+
+      <!-- Honest Data Integrity Callout -->
+      <div class="mt-6 rounded-lg border border-accent/25 bg-accent-soft/70 px-5 py-4 text-xs sm:text-sm leading-relaxed text-ink-secondary">
+        <strong class="font-semibold text-accent-dark">Research integrity &amp; data scope:</strong>{" "}
+        {sihhadzOverview.dataIntegrityNote}
+      </div>
+    </section>
+
+    <!-- Research Manuscripts -->
+    <section id="manuscripts" class="py-16 sm:py-20 border-b border-line">
+      <p class="font-mono-tech text-xs uppercase tracking-wider text-accent">
+        Academic Writing · First Author
+      </p>
+      <h2 class="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-ink">
+        Research Manuscripts (In Preparation)
+      </h2>
+      <p class="mt-3 text-sm text-ink-secondary max-w-[65ch]">
+        All four manuscripts are currently unsubmitted drafts prepared alongside my MSc thesis work at Mohamed Kheider University of Biskra. None are claimed as published or peer-reviewed.
+      </p>
+
+      <div class="mt-8 divide-y divide-line border-y border-line">
+        {manuscripts.map((paper) => (
+          <article class="py-6 flex flex-col md:flex-row md:items-start gap-4 md:gap-8">
+            <div class="md:w-44 shrink-0">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-tech text-xs font-medium text-accent-dark bg-accent-soft px-2 py-0.5 rounded">
+                  {paper.id}
+                </span>
+                <span class="text-xs text-ink-muted">{paper.area.split("·")[0].trim()}</span>
+              </div>
+              <div class="mt-1.5 text-xs text-ink-muted">{paper.status}</div>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-editorial text-xl font-medium leading-snug text-ink">
+                {paper.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{paper.summary}</p>
+              <div class="mt-3 flex flex-wrap items-center gap-4 text-xs">
+                <span class="font-mono-tech text-ink-muted">{paper.area}</span>
+                {paper.repoUrl && (
+                  <a
+                    href={paper.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-medium text-accent hover:text-accent-dark underline underline-offset-4"
+                  >
+                    Code repository ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Selected Projects -->
+    <section id="projects" class="py-16 sm:py-20 border-b border-line">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+        <div>
+          <p class="font-mono-tech text-xs uppercase tracking-wider text-accent">
+            Applied ML, Security &amp; Systems Engineering
+          </p>
+          <h2 class="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-ink">
+            Selected Projects
+          </h2>
+        </div>
+
+        <!-- Domain Filter Tabs -->
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects by domain">
+          <button type="button" class="filter-btn rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-secondary hover:border-ink transition-colors cursor-pointer" data-filter="all" data-active="true">
+            All ({allProjects.length})
+          </button>
+          <button type="button" class="filter-btn rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-secondary hover:border-ink transition-colors cursor-pointer" data-filter="ai-health" data-active="false">
+            AI &amp; Health
+          </button>
+          <button type="button" class="filter-btn rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-secondary hover:border-ink transition-colors cursor-pointer" data-filter="security-systems" data-active="false">
+            Security &amp; Systems
+          </button>
+          <button type="button" class="filter-btn rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-secondary hover:border-ink transition-colors cursor-pointer" data-filter="software-cloud" data-active="false">
+            Software &amp; Cloud
+          </button>
+        </div>
+      </div>
+
+      <div id="projects-grid" class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+        {allProjects.map((projet) => {
+          const hasShots = projet.data.screenshots && projet.data.screenshots.length > 0;
+          const domain = projet.data.domain || "software-cloud";
+          return (
+            <article
+              class="project-card flex flex-col rounded-lg border border-line bg-surface overflow-hidden hover:border-line-strong transition-colors"
+              data-domain={domain}
+            >
+              {hasShots && (
+                <div class="border-b border-line bg-subtle overflow-hidden">
+                  <img
+                    src={projet.data.screenshots[0]}
+                    alt={`Screenshot of ${projet.data.titre}`}
+                    class="h-48 w-full object-cover object-top"
+                    loading="lazy"
                   />
                 </div>
               )}
 
-              <div class="flex justify-between items-start mb-8 border-b border-white/10 pb-4">
-                <h4 class="font-[Space_Grotesk] text-2xl md:text-3xl uppercase group-hover:text-white transition-colors text-white/80 font-semibold">
-                  {projet.data.titre}
-                </h4>
-                <span class="material-symbols-outlined text-white/30 group-hover:text-white transition-colors">
-                  {projet.data.categorie === 'Cloud' ? 'cloud' : projet.data.categorie === 'Data' ? 'database' : 'terminal'}
-                </span>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                {projet.data.tags.map((tag: string) => (
-                  <span class="border border-white/10 bg-black/50 px-3 py-1 font-[JetBrains_Mono] text-[10px] md:text-xs text-white/60 uppercase tracking-widest group-hover:border-white/30 transition-colors">
-                    {tag}
+              <div class="flex flex-1 flex-col p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span
+                    class:list={[
+                      "rounded px-2 py-0.5 font-medium",
+                      domain === "ai-health"
+                        ? "bg-accent-soft text-accent-dark"
+                        : "bg-subtle text-ink-secondary",
+                    ]}
+                  >
+                    {domainLabel[domain]}
                   </span>
-                ))}
+                  {projet.data.status && (
+                    <span class="text-ink-muted">{projet.data.status}</span>
+                  )}
+                </div>
+
+                <h3 class="mt-3 font-editorial text-2xl font-medium text-ink tracking-tight">
+                  {projet.data.titre}
+                </h3>
+
+                <p class="mt-2 text-sm leading-relaxed text-ink-secondary flex-1">
+                  {projet.data.description_courte}
+                </p>
+
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  {projet.data.tags.slice(0, 6).map((tag) => (
+                    <span class="rounded bg-subtle px-2 py-0.5 font-mono-tech text-[11px] text-ink-secondary border border-line">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-line flex items-center justify-between gap-4 text-xs">
+                  <button
+                    type="button"
+                    data-open-modal={`modal-${projet.id}`}
+                    class="font-medium text-ink hover:text-accent transition-colors cursor-pointer"
+                  >
+                    Read technical details →
+                  </button>
+                  {projet.data.repoUrl && (
+                    <a
+                      href={projet.data.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-mono-tech text-ink-muted hover:text-ink"
+                    >
+                      GitHub ↗
+                    </a>
+                  )}
+                </div>
               </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- Verified Systems Benchmark Spotlight: Neon Arena -->
+      <div class="mt-10 rounded-lg border border-line bg-surface p-6">
+        <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 mb-4">
+          <div>
+            <p class="font-mono-tech text-xs uppercase tracking-wider text-ink-muted">
+              Measured Benchmarks · Loopback Load Tests
+            </p>
+            <h3 class="mt-1 font-editorial text-2xl font-medium text-ink">
+              Neon Arena — Go Server &amp; Binary Protocol Performance
+            </h3>
+          </div>
+          <span class="text-xs font-mono-tech text-ink-muted">i3-12100F · Windows 11 · Go 1.27</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {neonBenchmarks.map((row) => (
+            <div class="rounded-md border border-line bg-subtle/60 p-3">
+              <div class="font-editorial text-2xl font-medium text-ink">{row.value}</div>
+              <div class="mt-0.5 text-xs font-medium text-ink">{row.metric}</div>
+              <div class="mt-1 text-[11px] leading-snug text-ink-muted">{row.note}</div>
             </div>
           ))}
         </div>
-      )}
+      </div>
 
-      <!-- Modales Projets -->
-      {projetsTries.map(async (projet) => {
-        const { Content } = await render(projet);
+      <!-- Project Detail Modals -->
+      {renderedProjects.map(({ projet, Content }) => {
         const screenshots = projet.data.screenshots ?? [];
         return (
-          <dialog id={`modal-${projet.id}`} class="project-modal bg-transparent m-auto p-4 max-w-4xl w-full backdrop:bg-black/90 backdrop:backdrop-blur-sm">
-            <div class="data-shard p-0 border border-white/20 w-full overflow-hidden max-h-[90vh] flex flex-col">
-              <button onclick={`document.getElementById('modal-${projet.id}').close()`} class="absolute top-4 right-4 z-10 text-white/50 hover:text-white transition-colors bg-black/60 p-1">
-                <span class="material-symbols-outlined" style="font-size:18px;">close</span>
-              </button>
+          <dialog
+            id={`modal-${projet.id}`}
+            class="project-modal m-auto w-[calc(100%-2rem)] max-w-3xl rounded-xl border border-line bg-surface p-0 shadow-2xl overflow-hidden"
+          >
+            <div class="flex max-h-[88vh] flex-col">
+              <div class="flex items-start justify-between gap-4 border-b border-line px-6 py-4 bg-paper shrink-0">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                    <span class="font-medium text-accent-dark">{projet.data.categorie}</span>
+                    {projet.data.status && <span>· {projet.data.status}</span>}
+                  </div>
+                  <h3 class="mt-1 font-editorial text-2xl font-medium text-ink">
+                    {projet.data.titre}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  data-close-modal={`modal-${projet.id}`}
+                  class="rounded-md border border-line bg-surface p-1.5 text-ink-muted hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
+                  aria-label="Close modal"
+                >
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
 
-              {/* Header strip — screenshot gallery if images exist, fallback label otherwise */}
-              {screenshots.length > 0 ? (
-                <div class="modal-header w-full border-b border-white/10 overflow-x-auto flex gap-2 p-2 bg-black shrink-0" style="scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.2) transparent;">
-                  {screenshots.map((src: string, i: number) => (
-                    <img
-                      src={src}
-                      alt={`Screenshot ${i + 1} — ${projet.data.titre}`}
-                      class="h-64 sm:h-80 w-auto object-cover shrink-0 border border-white/10 hover:border-white/40 transition-colors cursor-zoom-in"
-                      onclick={`openLightbox('${src}')`}
-                    />
+              <div class="overflow-y-auto px-6 py-6">
+                {screenshots.length > 0 && (
+                  <div class="mb-6 flex gap-3 overflow-x-auto pb-2">
+                    {screenshots.map((src, i) => (
+                      <img
+                        src={src}
+                        alt={`Screenshot ${i + 1} of ${projet.data.titre}`}
+                        data-lightbox-src={src}
+                        class="h-48 sm:h-60 w-auto shrink-0 rounded-md border border-line object-cover cursor-zoom-in hover:border-ink transition-colors"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                <div class="mb-5 flex flex-wrap gap-1.5">
+                  {projet.data.tags.map((tag) => (
+                    <span class="rounded bg-subtle px-2 py-0.5 font-mono-tech text-[11px] text-ink-secondary border border-line">
+                      {tag}
+                    </span>
                   ))}
                 </div>
-              ) : (
-                <div class="modal-header w-full h-20 border-b border-white/10 flex items-center justify-center bg-white/[0.03] shrink-0">
-                  <span class="text-white/30 font-[JetBrains_Mono] text-xs uppercase tracking-widest">[ MODULE : {projet.data.titre} ]</span>
-                </div>
-              )}
 
-              {/* Scrollable content body */}
-              <div class="p-8 md:p-10 bg-black/60 overflow-y-auto">
-                <div class="modal-tags flex flex-wrap gap-2 mb-6">
-                  {projet.data.tags.map((tag: string) => (
-                    <span class="font-[JetBrains_Mono] text-[10px] uppercase tracking-widest px-2 py-1 text-white/50" style="border: 1px solid rgba(255,255,255,0.1);">{tag}</span>
-                  ))}
-                </div>
-                <h3 class="modal-title font-[Space_Grotesk] text-2xl md:text-3xl font-bold text-white mb-6 tracking-tight uppercase">
-                  {projet.data.titre}
-                </h3>
-                <div class="modal-prose prose prose-invert max-w-none text-white/70 font-[JetBrains_Mono] text-sm prose-headings:font-[Space_Grotesk] prose-headings:uppercase prose-a:text-white prose-a:underline prose-li:marker:text-white/50">
+                <div class="modal-prose">
                   <Content />
                 </div>
+
+                {projet.data.repoUrl && (
+                  <div class="mt-6 pt-4 border-t border-line">
+                    <a
+                      href={projet.data.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-dark underline underline-offset-4"
+                    >
+                      View repository on GitHub ↗
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           </dialog>
@@ -155,367 +524,413 @@ const parcoursTrie = toutLeParcours.sort((a, b) => a.data.ordre - b.data.ordre);
       })}
     </section>
 
-    <!-- Experience Timeline -->
-    <section class="relative" id="experience">
-      <div class="reveal-item flex justify-between items-end mb-16 border-b border-white/20 pb-4">
-        <h3 class="font-[Space_Grotesk] text-3xl md:text-5xl uppercase tracking-tight font-bold">MON PARCOURS</h3>
-        <span class="font-[JetBrains_Mono] text-[10px] text-white/40 uppercase hidden md:block">MODULE_ID: 0xEXP</span>
-      </div>
-      
-      {parcoursTrie.length === 0 ? (
-        <div class="w-full border border-dashed border-white/20 p-12 text-center bg-white/[0.02] backdrop-blur-md">
-          <p class="font-[JetBrains_Mono] text-white/60 text-sm uppercase tracking-widest">
-            [ SYSTÈME : EN ATTENTE DES DONNÉES TÉLÉMÉTRIQUES... ]
-          </p>
-        </div>
-      ) : (
-        <div class="relative pl-8 space-y-12">
-          <!-- Continuous glowing beam -->
-          <div class="absolute left-[1px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-white/40 via-white/10 to-transparent"></div>
-          
-          {parcoursTrie.map((etape: any, index: number) => (
-            <div class="timeline-item opacity-0 translate-x-8 transition-all duration-700 ease-out relative p-6 md:p-8 ml-6 md:ml-8 group bg-black/40 border border-white/10 hover:border-white/30 backdrop-blur-sm cursor-default" style={`clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%); transition-delay: ${index * 150}ms;`}>
-              <!-- Glowing connection dot -->
-              <div class="absolute -left-[37px] md:-left-[45px] top-8 w-3 h-3 border border-white/50 bg-black group-hover:bg-white group-hover:shadow-[0_0_15px_rgba(255,255,255,0.8)] transition-all duration-300 z-10"></div>
-              
-              <!-- Animated connection line -->
-              <div class="absolute -left-[35px] md:-left-[43px] top-[37px] h-[1px] bg-white/50 group-hover:bg-white transition-all duration-500 w-0 group-hover:w-8 origin-left z-0"></div>
-              <div class="absolute -left-[35px] md:-left-[43px] top-[37px] w-8 h-[1px] bg-white/10 z-0"></div>
-              
-              <!-- Card Content -->
-              <div class="font-[JetBrains_Mono] text-[10px] md:text-xs text-white/40 mb-4 tracking-[0.2em] uppercase flex items-center gap-2">
-                <span class="inline-block w-2 h-2 bg-white/20 group-hover:bg-white transition-colors animate-pulse"></span>
-                [ SYS_TIME_REF : {etape.data.date} ]
+    <!-- Experience & Education -->
+    <section id="experience" class="py-16 sm:py-20 border-b border-line">
+      <p class="font-mono-tech text-xs uppercase tracking-wider text-accent">
+        Academic Background &amp; Experience
+      </p>
+      <h2 class="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-ink">
+        Education &amp; Experience
+      </h2>
+
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <!-- Education -->
+        <div class="lg:col-span-5">
+          <h3 class="font-mono-tech text-xs uppercase tracking-wider text-ink-muted pb-3 border-b border-line">
+            Education
+          </h3>
+          <div class="mt-5 space-y-6">
+            {education.map((edu) => (
+              <div class="rounded-lg border border-line bg-surface p-5">
+                <div class="font-mono-tech text-xs text-accent-dark">{edu.period}</div>
+                <h4 class="mt-1 font-editorial text-xl font-medium text-ink">{edu.degree}</h4>
+                <p class="mt-0.5 text-sm text-ink-muted">{edu.institution}</p>
+                <ul class="mt-3 space-y-1.5 text-sm leading-relaxed text-ink-secondary list-disc pl-4">
+                  {edu.details.map((line) => (
+                    <li>{line}</li>
+                  ))}
+                </ul>
               </div>
-              
-              <h4 class="font-[Space_Grotesk] text-xl md:text-2xl mb-4 uppercase font-bold text-white/90 group-hover:text-white transition-colors tracking-tight">
-                {etape.data.titre}
-              </h4>
-              
-              <p class="font-[JetBrains_Mono] text-sm text-white/50 leading-relaxed border-l-2 border-white/10 pl-4 group-hover:border-white/40 group-hover:text-white/70 transition-colors">
-                {etape.data.description}
-              </p>
-              
-              <!-- Sci-fi decorative corner bracket -->
-              <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-white/0 group-hover:border-white/20 transition-colors" style="clip-path: polygon(100% 0, 100% 100%, 0 100%);"></div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      )}
+
+        <!-- Experience & Activities -->
+        <div class="lg:col-span-7">
+          <h3 class="font-mono-tech text-xs uppercase tracking-wider text-ink-muted pb-3 border-b border-line">
+            Experience &amp; Activities
+          </h3>
+          <ol class="mt-5 space-y-5">
+            {experienceItems.map((item) => (
+              <li class="rounded-lg border border-line bg-surface p-5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h4 class="font-editorial text-lg font-medium text-ink">{item.data.titre}</h4>
+                  <span class="font-mono-tech text-xs text-ink-muted shrink-0">{item.data.date}</span>
+                </div>
+                <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{item.data.description}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
     </section>
 
-    <!-- Contact Section -->
-    <section class="relative pb-24" id="contact">
-      <div class="reveal-item data-shard p-10 md:p-16 text-center group border-white/20">
-        <div class="relative z-10">
-          <h2 class="font-[Space_Grotesk] text-3xl md:text-5xl font-bold text-white mb-6 tracking-tight uppercase">
-            {contact?.data?.titre || "INITIATE_CONTACT()"}
+    <!-- Skills, Credentials & Languages -->
+    <section id="skills" class="py-16 sm:py-20 border-b border-line">
+      <p class="font-mono-tech text-xs uppercase tracking-wider text-accent">
+        Technical Profile
+      </p>
+      <h2 class="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-ink">
+        Skills, Credentials &amp; Languages
+      </h2>
+
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+        {skillGroups.map((group) => (
+          <div class="rounded-lg border border-line bg-surface p-5">
+            <h3 class="text-sm font-semibold text-ink">{group.label}</h3>
+            <div class="mt-3 flex flex-wrap gap-2">
+              {group.items.map((skill) => (
+                <span class="rounded-md border border-line bg-subtle px-2.5 py-1 font-mono-tech text-xs text-ink-secondary">
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-lg border border-line bg-surface p-5">
+          <h3 class="font-mono-tech text-xs uppercase tracking-wider text-ink-muted">
+            Certifications &amp; Credentials
+          </h3>
+          <ul class="mt-3 space-y-3">
+            {credentials.map((cred) => (
+              <li>
+                <div class="text-sm font-semibold text-ink">
+                  {cred.issuer} — {cred.title}
+                </div>
+                <p class="text-xs leading-relaxed text-ink-secondary mt-0.5">{cred.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="rounded-lg border border-line bg-surface p-5">
+          <h3 class="font-mono-tech text-xs uppercase tracking-wider text-ink-muted">
+            Languages
+          </h3>
+          <ul class="mt-3 space-y-2.5 text-sm">
+            {languages.map((lang) => (
+              <li class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5">
+                <span class="font-medium text-ink">{lang.name}</span>
+                <span class="text-xs text-ink-secondary">{lang.level}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="py-16 sm:py-20">
+      <div class="rounded-xl border border-line bg-surface p-8 sm:p-12">
+        <div class="max-w-2xl">
+          <p class="font-mono-tech text-xs uppercase tracking-wider text-accent">Contact</p>
+          <h2 class="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-ink">
+            {contact?.data?.titre || "Get in touch"}
           </h2>
-          <p class="font-[JetBrains_Mono] text-sm md:text-base text-white/60 mb-10 max-w-2xl mx-auto leading-relaxed">
-            {contact?.data?.description || "Que ce soit pour de l'architecture cloud, du développement logiciel ou du bug hunting, je suis ouvert aux nouvelles opportunités."}
+          <p class="mt-3 text-base leading-relaxed text-ink-secondary">
+            {contact?.data?.description}
           </p>
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a href={`mailto:${contact?.data?.email || "contact@example.com"}`} class="inline-flex items-center justify-center px-10 py-5 font-[JetBrains_Mono] text-sm font-bold text-black transition-all bg-white hover:bg-white/80 border border-white w-full sm:w-auto">
-              <span class="flex items-center gap-3 uppercase">
-                <span class="material-symbols-outlined">terminal</span>
-                Exécuter Requête
-              </span>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href={`mailto:${email}`}
+              class="inline-flex items-center gap-2 rounded-md bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-ink/90 transition-colors"
+            >
+              Email {email}
             </a>
-            
-            <a href="/cv.pdf" target="_blank" download class="inline-flex items-center justify-center px-10 py-5 font-[JetBrains_Mono] text-sm font-bold text-white transition-all bg-black hover:bg-white/10 border border-white/30 hover:border-white w-full sm:w-auto group">
-              <span class="flex items-center gap-3 uppercase tracking-widest group-hover:scale-105 transition-transform">
-                <span class="material-symbols-outlined">download</span>
-                Télécharger CV
-              </span>
+            <button
+              type="button"
+              id="copy-email-btn"
+              data-email={email}
+              class="inline-flex items-center gap-2 rounded-md border border-line-strong bg-paper px-4 py-2.5 text-sm font-medium text-ink hover:border-ink transition-colors cursor-pointer"
+            >
+              Copy email
+            </button>
+            <a
+              href="/cv.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-md border border-line-strong bg-paper px-4 py-2.5 text-sm font-medium text-ink hover:border-ink transition-colors"
+            >
+              Download CV
             </a>
           </div>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- Command Center Navigation -->
-  <nav slot="fixed" id="command-center" class="fixed bottom-0 left-0 w-full bg-gradient-to-t from-black/95 to-transparent pt-10 pb-6 px-6 z-[100] border-t border-white/5 backdrop-blur-md flex justify-center gap-1 md:gap-2">
-    <a class="cmd-link font-[JetBrains_Mono] text-[10px] md:text-xs text-white/50 py-2 px-3 md:px-4 bg-white/[0.02] border border-white/5 hover:text-white hover:bg-white/10 hover:border-white/30 transition-all uppercase" href="#home">cd /home</a>
-    <a class="cmd-link font-[JetBrains_Mono] text-[10px] md:text-xs text-white/50 py-2 px-3 md:px-4 bg-white/[0.02] border border-white/5 hover:text-white hover:bg-white/10 hover:border-white/30 transition-all uppercase" href="#projects">ls ./projects</a>
-    <a class="cmd-link active font-[JetBrains_Mono] text-[10px] md:text-xs text-white py-2 px-3 md:px-4 bg-white/10 border border-white/30 transition-all uppercase" href="#experience">cat history.log</a>
-    <a class="cmd-link font-[JetBrains_Mono] text-[10px] md:text-xs text-white/50 py-2 px-3 md:px-4 bg-white/[0.02] border border-white/5 hover:text-white hover:bg-white/10 hover:border-white/30 transition-all uppercase" href="#contact">ping -c 4 contact<span class="blink">_</span></a>
-  </nav>
-
-  <!-- Chatbot Window -->
-  <div slot="fixed" id="chat-window" class="hidden fixed right-6 w-80 sm:w-96 overflow-hidden flex-col z-50" style="bottom: 148px; background: rgba(8,8,8,0.97); border: 1px solid rgba(255,255,255,0.15);">
-    <div class="p-3 border-b flex justify-between items-center" style="background: rgba(15,15,15,0.99); border-color: rgba(255,255,255,0.1);">
-      <div class="flex items-center gap-2">
-        <span class="w-2 h-2 bg-white inline-block"></span>
-        <span class="font-[JetBrains_Mono] text-[10px] font-bold text-white uppercase tracking-widest">AI_ASSISTANT v1.0</span>
-      </div>
-      <button id="close-chat" class="text-white/40 hover:text-white transition-colors leading-none">
-        <span class="material-symbols-outlined" style="font-size:16px;">close</span>
-      </button>
-    </div>
-
-    <div id="chat-messages" class="p-3 overflow-y-auto flex flex-col gap-2 font-[JetBrains_Mono] text-xs" style="height: 220px; background: #050505;">
-      <div class="text-white/70 p-2 self-start max-w-[90%] leading-relaxed" style="border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03);">
-        &gt; SYS.INIT<br/>&gt; Bonjour. Je suis l'interface AI d'Akram.
+  <footer class="border-t border-line bg-subtle/50">
+    <div class="mx-auto flex flex-col sm:flex-row max-w-[1120px] items-center justify-between gap-4 px-5 sm:px-8 py-6 text-xs text-ink-muted">
+      <div>© 2026 Akram Difallah · {location}</div>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href={github} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">GitHub</a>
+        <a href={linkedin} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">LinkedIn</a>
+        <a href={orcid} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors font-mono-tech">ORCID</a>
+        <a href={`mailto:${email}`} class="hover:text-ink transition-colors">Email</a>
       </div>
     </div>
+  </footer>
 
-    <div class="flex" style="background: rgba(5,5,5,0.99); border-top: 1px solid rgba(255,255,255,0.1);">
-      <input type="text" id="chat-input" form="chat-form" placeholder="Entrez la commande..." class="flex-1 bg-transparent px-3 py-2 text-white text-xs font-[JetBrains_Mono] focus:outline-none placeholder:text-white/25" required autocomplete="off" />
-      <form id="chat-form" style="display:contents;">
-        <button type="submit" class="px-4 py-2 font-[JetBrains_Mono] text-[10px] uppercase font-bold shrink-0" style="background: #fff; color: #000; border-left: 1px solid rgba(255,255,255,0.15);">
-          EXEC
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Chatbot Toggle Button -->
-  <div slot="fixed" class="fixed right-6 z-[110] group" style="bottom: 88px;">
-    <button id="chat-toggle-btn" class="w-12 h-12 flex items-center justify-center relative transition-all duration-200 hover:bg-white/5 cursor-pointer" style="background: #0a0a0a; border: 1px solid rgba(255,255,255,0.3);" title="AI Assistant">
-      <span class="material-symbols-outlined text-white" style="font-size:20px;">terminal</span>
-      <span class="absolute top-1 right-1 w-1.5 h-1.5 bg-white rounded-full"></span>
-    </button>
-    <span class="absolute right-14 top-1/2 -translate-y-1/2 font-[JetBrains_Mono] text-[9px] text-white/40 uppercase tracking-widest whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">AI</span>
-  </div>
-
-  <!-- Global Image Lightbox Overlay -->
-  <dialog id="image-lightbox" class="bg-transparent m-auto w-full h-full max-w-none max-h-none backdrop:bg-black/95 p-4 sm:p-8 cursor-zoom-out transition-opacity duration-300 opacity-0 z-[9999]" onclick="if(event.target === this) closeLightbox()">
-    <div class="w-full h-full flex items-center justify-center pointer-events-none">
-      <img id="lightbox-img" src="" class="max-w-full max-h-full object-contain shadow-2xl border border-white/10 pointer-events-auto" />
-      <button class="absolute top-6 right-6 text-white/50 hover:text-white transition-colors p-2 bg-black/50 border border-white/10 pointer-events-auto" onclick="closeLightbox()">
-        <span class="material-symbols-outlined">close</span>
+  <!-- Lightbox Overlay -->
+  <dialog
+    id="image-lightbox"
+    class="m-auto h-full w-full max-h-none max-w-none bg-transparent p-4 sm:p-8 backdrop:bg-ink/90"
+  >
+    <div class="relative flex h-full w-full items-center justify-center">
+      <img
+        id="lightbox-img"
+        src=""
+        alt="Expanded project screenshot"
+        class="max-h-full max-w-full rounded-lg border border-white/15 object-contain shadow-2xl"
+      />
+      <button
+        type="button"
+        id="close-lightbox-btn"
+        class="absolute top-2 right-2 rounded-md bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20 cursor-pointer"
+      >
+        Close (Esc)
       </button>
     </div>
   </dialog>
 
-  <!-- Scripts -->
-  <script is:inline src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js"></script>
-  
-  <script is:inline>
-    document.addEventListener("DOMContentLoaded", () => {
-      // Initialize Lenis — exposed globally for smooth-scroll links
-      window.lenis = new Lenis({
-        duration: 1.4,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      });
-      const lenis = window.lenis;
+  <!-- Floating AI Research Assistant -->
+  <div
+    id="chat-window"
+    class="chat-closed fixed right-5 bottom-20 z-50 flex w-[calc(100vw-2.5rem)] max-w-sm flex-col overflow-hidden rounded-xl border border-line-strong bg-surface shadow-xl"
+    aria-hidden="true"
+  >
+    <div class="flex items-center justify-between border-b border-line bg-paper px-4 py-3">
+      <div>
+        <div class="text-sm font-semibold text-ink">Research Assistant</div>
+        <div class="text-[11px] text-ink-muted">Grounded in Akram's CV &amp; verified project records</div>
+      </div>
+      <button
+        type="button"
+        id="close-chat"
+        class="rounded p-1 text-ink-muted hover:text-ink cursor-pointer"
+        aria-label="Close assistant"
+      >
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
 
-      function raf(time) {
-        lenis.raf(time);
-        requestAnimationFrame(raf);
-      }
-      requestAnimationFrame(raf);
+    <div id="chat-messages" class="flex h-64 flex-col gap-2.5 overflow-y-auto bg-paper/50 p-4 text-xs">
+      <div class="max-w-[92%] self-start rounded-lg border border-line bg-surface px-3 py-2 leading-relaxed text-ink-secondary">
+        Ask me about Akram's PhD interests, SihhaDZ (M1–M5), the four manuscripts, Neon Arena benchmarks, or technical background.
+      </div>
+      <div class="flex flex-wrap gap-1.5 pt-1" id="chat-suggestions">
+        <button type="button" data-prompt="Summarize SihhaDZ and its five modules" class="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] text-ink-secondary hover:border-accent hover:text-accent-dark cursor-pointer">
+          Summarize SihhaDZ
+        </button>
+        <button type="button" data-prompt="List the four research manuscripts and their status" class="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] text-ink-secondary hover:border-accent hover:text-accent-dark cursor-pointer">
+          4 manuscripts
+        </button>
+        <button type="button" data-prompt="What are the Neon Arena networking benchmarks?" class="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] text-ink-secondary hover:border-accent hover:text-accent-dark cursor-pointer">
+          Neon Arena metrics
+        </button>
+      </div>
+    </div>
 
-      // Intersection Observer for Timeline Items
-      const timelineItems = document.querySelectorAll('.timeline-item');
-      const timelineObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove('opacity-0', 'translate-x-8');
-            entry.target.classList.add('opacity-100', 'translate-x-0');
-            timelineObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.1 });
-      timelineItems.forEach(item => timelineObserver.observe(item));
+    <form id="chat-form" class="flex border-t border-line bg-surface">
+      <input
+        type="text"
+        id="chat-input"
+        placeholder="Ask a question..."
+        maxlength="1000"
+        autocomplete="off"
+        required
+        class="flex-1 bg-transparent px-3.5 py-2.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none"
+      />
+      <button
+        type="submit"
+        class="bg-ink px-4 py-2.5 text-xs font-medium text-white hover:bg-ink/90 transition-colors cursor-pointer"
+      >
+        Send
+      </button>
+    </form>
+  </div>
 
-      // Intersection Observer for generic reveal items (project cards, section headers, contact)
-      const revealItems = document.querySelectorAll('.reveal-item');
-      const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('revealed');
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.1 });
-      revealItems.forEach(item => revealObserver.observe(item));
-
-      // Intercept ALL hash-anchor clicks for smooth Lenis scroll
-      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', (e) => {
-          const hash = anchor.getAttribute('href');
-          const target = document.querySelector(hash);
-          if (target) {
-            e.preventDefault();
-            lenis.scrollTo(target, { offset: -80, duration: 1.6 });
-          }
-        });
-      });
-
-      // Nav highlighting logic
-      const sections = document.querySelectorAll('section');
-      const navLinks = document.querySelectorAll('.cmd-link');
-      
-      window.addEventListener('scroll', () => {
-        let current = '';
-        sections.forEach(section => {
-          const sectionTop = section.offsetTop;
-          if (scrollY >= sectionTop - 200) {
-            current = section.getAttribute('id');
-          }
-        });
-        
-        navLinks.forEach(link => {
-          link.classList.remove('active', 'text-white', 'bg-white/10', 'border-white/30');
-          link.classList.add('text-white/50', 'bg-white/[0.02]', 'border-white/5');
-          if (link.getAttribute('href') === `#${current}`) {
-            link.classList.add('active', 'text-white', 'bg-white/10', 'border-white/30');
-            link.classList.remove('text-white/50', 'bg-white/[0.02]', 'border-white/5');
-          }
-        });
-      });
-    });
-  </script>
+  <button
+    type="button"
+    id="chat-toggle-btn"
+    class="fixed right-5 bottom-5 z-50 inline-flex items-center gap-2 rounded-full border border-ink bg-ink px-4 py-2.5 text-xs font-medium text-white shadow-lg hover:bg-ink/90 transition-colors cursor-pointer"
+    aria-label="Open research assistant"
+  >
+    <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+    Ask AI
+  </button>
 
   <script>
-    declare global {
-      interface Window {
-        openLightbox: (src: string) => void;
-        closeLightbox: () => void;
-      }
-    }
+    // Mobile nav toggle
+    const mobileBtn = document.getElementById("mobile-menu-btn");
+    const mobileMenu = document.getElementById("mobile-menu");
+    mobileBtn?.addEventListener("click", () => {
+      const hidden = mobileMenu?.classList.toggle("hidden");
+      mobileBtn.setAttribute("aria-expanded", String(!hidden));
+    });
+    mobileMenu?.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileMenu.classList.add("hidden");
+        mobileBtn?.setAttribute("aria-expanded", "false");
+      });
+    });
 
-    const chatWindow = document.getElementById("chat-window") as HTMLDivElement;
-    const chatToggleBtn = document.getElementById("chat-toggle-btn") as HTMLButtonElement;
-    const closeChatBtn = document.getElementById("close-chat") as HTMLButtonElement;
-    const chatForm = document.getElementById("chat-form") as HTMLFormElement;
-    const chatInput = document.getElementById("chat-input") as HTMLInputElement;
-    const chatMessages = document.getElementById("chat-messages") as HTMLDivElement;
+    // Domain filter tabs
+    const filterButtons = document.querySelectorAll<HTMLButtonElement>(".filter-btn");
+    const projectCards = document.querySelectorAll<HTMLElement>(".project-card");
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.filter || "all";
+        filterButtons.forEach((b) => (b.dataset.active = String(b === btn)));
+        projectCards.forEach((card) => {
+          card.hidden = target !== "all" && card.dataset.domain !== target;
+        });
+      });
+    });
+
+    // Project modals
+    document.querySelectorAll<HTMLButtonElement>("[data-open-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.openModal;
+        const dialog = id ? (document.getElementById(id) as HTMLDialogElement | null) : null;
+        dialog?.showModal();
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.closeModal;
+        const dialog = id ? (document.getElementById(id) as HTMLDialogElement | null) : null;
+        dialog?.close();
+      });
+    });
+    document.querySelectorAll<HTMLDialogElement>(".project-modal").forEach((dialog) => {
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+    });
+
+    // Lightbox
+    const lightbox = document.getElementById("image-lightbox") as HTMLDialogElement | null;
+    const lightboxImg = document.getElementById("lightbox-img") as HTMLImageElement | null;
+    const closeLightboxBtn = document.getElementById("close-lightbox-btn");
+
+    document.querySelectorAll<HTMLImageElement>("[data-lightbox-src]").forEach((img) => {
+      img.addEventListener("click", () => {
+        const src = img.dataset.lightboxSrc;
+        if (src && lightbox && lightboxImg) {
+          lightboxImg.src = src;
+          lightbox.showModal();
+        }
+      });
+    });
+    closeLightboxBtn?.addEventListener("click", () => lightbox?.close());
+    lightbox?.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.close();
+    });
+
+    // Copy email helper
+    const copyEmailBtn = document.getElementById("copy-email-btn") as HTMLButtonElement | null;
+    copyEmailBtn?.addEventListener("click", async () => {
+      const value = copyEmailBtn.dataset.email || "";
+      try {
+        await navigator.clipboard.writeText(value);
+        copyEmailBtn.textContent = "Copied!";
+        setTimeout(() => (copyEmailBtn.textContent = "Copy email"), 1800);
+      } catch {
+        copyEmailBtn.textContent = value;
+      }
+    });
+
+    // AI Research Assistant drawer
+    const chatWindow = document.getElementById("chat-window") as HTMLDivElement | null;
+    const chatToggleBtn = document.getElementById("chat-toggle-btn");
+    const closeChatBtn = document.getElementById("close-chat");
+    const chatForm = document.getElementById("chat-form") as HTMLFormElement | null;
+    const chatInput = document.getElementById("chat-input") as HTMLInputElement | null;
+    const chatMessages = document.getElementById("chat-messages") as HTMLDivElement | null;
+    const chatSuggestions = document.getElementById("chat-suggestions");
 
     const openChat = () => {
-      chatWindow.classList.remove('hidden', 'chat-hiding');
-      chatWindow.classList.add('flex', 'chat-visible');
+      chatWindow?.classList.remove("chat-closed");
+      chatWindow?.classList.add("chat-open");
+      chatWindow?.setAttribute("aria-hidden", "false");
+      chatInput?.focus();
     };
     const closeChat = () => {
-      chatWindow.classList.remove('chat-visible');
-      chatWindow.classList.add('chat-hiding');
-      // Hide after animation completes
-      setTimeout(() => {
-        chatWindow.classList.remove('flex', 'chat-hiding');
-        chatWindow.classList.add('hidden');
-      }, 180);
-    };
-    const toggleChat = () => {
-      const isOpen = chatWindow.classList.contains('flex');
-      isOpen ? closeChat() : openChat();
-    };
-    if (chatToggleBtn) chatToggleBtn.addEventListener("click", toggleChat);
-    if (closeChatBtn) closeChatBtn.addEventListener("click", closeChat);
-
-    // Lightbox Logic
-    const lightbox = document.getElementById("image-lightbox") as HTMLDialogElement;
-    const lightboxImg = document.getElementById("lightbox-img") as HTMLImageElement;
-    
-    window.openLightbox = (src: string) => {
-      if (lightbox && lightboxImg) {
-        lightboxImg.src = src;
-        lightbox.showModal();
-        // Trigger fade in
-        requestAnimationFrame(() => {
-          lightbox.classList.remove("opacity-0");
-        });
-      }
+      chatWindow?.classList.remove("chat-open");
+      chatWindow?.classList.add("chat-closed");
+      chatWindow?.setAttribute("aria-hidden", "true");
     };
 
-    window.closeLightbox = () => {
-      if (lightbox) {
-        lightbox.classList.add("opacity-0");
-        setTimeout(() => {
-          lightbox.close();
-        }, 300); // match duration-300
-      }
-    };
-
-    // Close lightbox on Escape key
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        window.closeLightbox();
-      }
+    chatToggleBtn?.addEventListener("click", () => {
+      if (chatWindow?.classList.contains("chat-open")) closeChat();
+      else openChat();
+    });
+    closeChatBtn?.addEventListener("click", closeChat);
+    document.querySelectorAll("[data-open-chat]").forEach((el) => {
+      el.addEventListener("click", openChat);
     });
 
-    const addMessage = (text: string, isUser: boolean) => {
-      const msgDiv = document.createElement("div");
-      const base = "p-2 max-w-[90%] text-xs font-[JetBrains_Mono] leading-relaxed whitespace-pre-wrap";
-      const style = isUser
-        ? "self-end" 
-        : "self-start";
-      msgDiv.className = `${base} ${style}`;
-      msgDiv.style.cssText = isUser 
-        ? "background:#fff; color:#000; border:1px solid rgba(255,255,255,0.3);"
-        : "background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.75); border:1px solid rgba(255,255,255,0.1);";
-      
-      chatMessages.appendChild(msgDiv);
-
-      if (isUser) {
-        msgDiv.textContent = `> ${text}`;
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-      } else {
-        // Create a <span> for typed text + a blinking cursor element
-        const textSpan = document.createElement("span");
-        const cursor = document.createElement("span");
-        cursor.textContent = "▋";
-        cursor.style.cssText = "display:inline-block; animation: blink-cursor 0.7s step-end infinite; opacity:1;";
-        msgDiv.textContent = "> ";
-        msgDiv.appendChild(textSpan);
-        msgDiv.appendChild(cursor);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-
-        let i = 0;
-        const typeSpeed = 22;
-        const typeInterval = setInterval(() => {
-          if (i < text.length) {
-            textSpan.textContent += text.charAt(i);
-            i++;
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-          } else {
-            clearInterval(typeInterval);
-            cursor.remove(); // Remove cursor when done typing
-          }
-        }, typeSpeed);
-      }
-    };
-
-    // Allow Enter key on input (input is outside form element)
-    if (chatInput) chatInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        chatForm?.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
-      }
-    });
-
-    if (chatForm) chatForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const question = chatInput.value.trim();
-      if (!question) return;
-
-      addMessage(question, true);
-      chatInput.value = "";
-
-      const loadingId = "loading-" + Date.now();
-      const loadingDiv = document.createElement("div");
-      loadingDiv.id = loadingId;
-      loadingDiv.className = "border border-white/10 text-white/50 p-3 self-start max-w-[85%] text-xs animate-pulse font-[JetBrains_Mono] uppercase tracking-wider bg-black/50";
-      loadingDiv.textContent = "> PROCESSING...";
-      chatMessages.appendChild(loadingDiv);
+    const appendMessage = (text: string, isUser: boolean) => {
+      if (!chatMessages) return null;
+      const bubble = document.createElement("div");
+      bubble.className = isUser
+        ? "max-w-[88%] self-end rounded-lg bg-ink px-3 py-2 text-white leading-relaxed whitespace-pre-wrap"
+        : "max-w-[92%] self-start rounded-lg border border-line bg-surface px-3 py-2 text-ink-secondary leading-relaxed whitespace-pre-wrap";
+      bubble.textContent = text;
+      chatMessages.appendChild(bubble);
       chatMessages.scrollTop = chatMessages.scrollHeight;
+      return bubble;
+    };
+
+    const sendQuestion = async (question: string) => {
+      if (!question || !chatMessages) return;
+      chatSuggestions?.remove();
+      appendMessage(question, true);
+      if (chatInput) chatInput.value = "";
+      const loading = appendMessage("Thinking...", false);
 
       try {
-        const response = await fetch("/api/chat", {
+        const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ question }),
         });
-
-        const data = await response.json();
-        document.getElementById(loadingId)?.remove();
-        addMessage(data.reply, false);
-      } catch (error) {
-        document.getElementById(loadingId)?.remove();
-        addMessage("ERR_CONNECTION_FAILED", false);
+        const data = await res.json();
+        if (loading) loading.textContent = data.reply || "No response received.";
+      } catch {
+        if (loading) loading.textContent = "Connection failed. Please try again.";
       }
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    };
+
+    chatForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = chatInput?.value.trim() || "";
+      if (q) sendQuestion(q);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-prompt]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const p = chip.dataset.prompt || "";
+        if (p) sendQuestion(p);
+      });
     });
   </script>
 </Layout>

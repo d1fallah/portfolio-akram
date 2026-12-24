@@ -6,6 +6,10 @@ const projetsCollection = defineCollection({
   schema: z.object({
     titre: z.string(),
     categorie: z.string(),
+    domain: z.enum(['ai-health', 'security-systems', 'software-cloud']).optional().default('software-cloud'),
+    status: z.string().optional(),
+    featured: z.boolean().optional().default(false),
+    repoUrl: z.string().optional(),
     description_courte: z.string(),
     tags: z.array(z.string()),
     ordre: z.number(),
@@ -32,11 +36,13 @@ const sectionsCollection = defineCollection({
     email: z.string().optional(),
     github: z.string().optional(),
     linkedin: z.string().optional(),
+    orcid: z.string().optional(),
+    location: z.string().optional(),
   }),
 });
 
 export const collections = {
-  'projets': projetsCollection,
-  'parcours': parcoursCollection,
-  'sections': sectionsCollection,
+  projets: projetsCollection,
+  parcours: parcoursCollection,
+  sections: sectionsCollection,
 };

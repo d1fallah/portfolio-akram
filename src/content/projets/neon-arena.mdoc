@@ -1,0 +1,34 @@
+---
+titre: Neon Arena
+categorie: Real-Time Distributed Systems & Networking
+domain: security-systems
+status: Playable build & benchmarks
+featured: true
+description_courte: Real-time multiplayer arena shooter with a 30 Hz authoritative Go WebSocket server, Unity WebGL client, client-side prediction, interpolation, lag compensation, and binary delta snapshots.
+tags:
+  - Go
+  - C#
+  - Unity WebGL
+  - WebSockets
+  - Binary Protocol
+  - Lag Compensation
+ordre: 6
+screenshots: []
+---
+### Overview
+
+Built for *Advanced Network 2*, **Neon Arena** is a real-time multiplayer browser arena shooter (2–8 players per room, first to 20 eliminations) focused on low-bandwidth, server-authoritative game networking.
+
+### Networking Architecture
+
+- **Authoritative Go Server (30 Hz):** One goroutine per room running a fixed 30 Hz tick. Serves both the static Unity WebGL build and `/ws` on a single port, with IP capture, heartbeat/jitter estimation, and session-token reconnection.
+- **Client-Side Responsiveness:** Unity 6000.7.1f1 WebGL client sends inputs at 60 Hz with client-side prediction, server reconciliation, and a 100 ms entity interpolation buffer.
+- **Lag Compensation:** Server rewinds player positions to what the shooter saw when validating hits.
+- **Compact Binary Protocol:** Delta-encoded binary snapshots with JSON kept selectable for debugging, plus an in-game `F3` network panel with a lag simulator.
+- **Verification & Tooling:** `tools/cscheck` passes **2,303 conformance checks** against Go golden frames and bit-exact movement traces. `tools/bots` runs automated load tests; `tools/audiogen` synthesizes 16 SFX and 2 music loops with zero third-party audio licenses.
+
+### Measured Loopback Benchmarks (i3-12100F, Windows 11)
+
+- **Snapshot Size (50 bots, 30 Hz):** 847 B JSON (30.88 KB/s down) vs 125 B binary full (4.64 KB/s) vs **56 B binary + delta (2.61 KB/s down, 15× smaller)**. Upstream: 0.58 KB/s per client.
+- **Scaling (30 Hz, binary + delta):** 100 bots = **27.1% of 1 core**, ~64 µs avg room tick (33.3 ms budget); 200 bots = **49.2% of 1 core**, ~65 µs avg room tick.
+- *Caveat:* Measurements were run over loopback with synthetic bots; real WAN latency and clustering will produce larger snapshots.

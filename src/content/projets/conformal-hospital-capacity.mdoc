@@ -1,0 +1,31 @@
+---
+titre: conformal-hospital-capacity
+categorie: Health Informatics & Time-Series UQ
+domain: ai-health
+status: Manuscript draft (unsubmitted)
+featured: true
+description_courte: Adaptive and periodic conformal calibration for frozen hospital-capacity forecasts, including reproducible code, aggregate results, and manuscript sources.
+tags:
+  - Python
+  - N-BEATSx
+  - Conformal Prediction
+  - ACI / NexCP
+  - FACI
+ordre: 2
+screenshots: []
+---
+### Overview
+
+Hospitals need calibrated occupancy intervals, not just point forecasts, to manage beds and ambulance diversion safely. **conformal-hospital-capacity** evaluates adaptive and periodic conformal calibration on frozen weekly and daily hospital occupancy forecasts (**N-BEATSx**).
+
+### Methods Studied
+
+- **Baselines & Adaptive Calibrators:** Compares **NexCP**, **ACI**, and **FACI** against periodic recalibration across inpatient and ICU occupancy horizons.
+- **Neural Conformal Calibration (NCC) Pilot:** Tested a learned calibrator under a strict pilot kill-switch rule. When the kill switch triggered on zero-width ReLU intervals and under-coverage, NCC was transparently scoped and reported as pilot-only.
+- **Reproducibility:** Repository includes code, aggregate results, automated macro/table generation, and manuscript sources.
+
+### Platform Integration
+
+Forms **Module M4** of SihhaDZ (`GET /readiness_forecast` on `:8104`), feeding readiness bounds into the dispatch heuristic with instantaneous-readiness fallback if the service is offline.
+
+*Note: Associated first-author manuscript is currently unsubmitted.*
